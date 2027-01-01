@@ -12,22 +12,29 @@ dig example.com. A
 
 気になったことは [読書メモのひな形](notes/template.md) をコピーして、章ごとに notes/chapter01.md などに残す。
 
-## RDAP でドメインの登録情報を調べる
+## RDAP・WHOIS でドメインの登録情報を調べる
 
-[Bash スクリプト](scripts/rdap-url.sh) を使う。curl と jq が必要。
+[Bash スクリプト](scripts/rdap-url.sh) を使う。curl と jq が必要。WHOIS には GNU timeout と Bash の /dev/tcp を使う（Ubuntu / WSL 向け）。
 
 ```bash
 # 公開されている登録者名・組織名、レジストラ、登録日、有効期限、最終変更日、状態
 bash scripts/rdap-url.sh feecle.works
 
-# 問い合わせ先のベース URL だけを見る
+# RDAP 未掲載なら自動で WHOIS に切り替える
+bash scripts/rdap-url.sh example.jp
+bash scripts/rdap-url.sh example.co.jp
+
+# 問い合わせ先だけを見る（HTTPS または whois://）
+bash scripts/rdap-url.sh --url example.jp
 bash scripts/rdap-url.sh --url feecle.works
 bash scripts/rdap-url.sh .works
 ```
 
 [IANA の対応表](https://data.iana.org/rdap/dns.json) から TLD の照会先を探し、登録単位のドメイン名でレジストリに問い合わせる。応答の links に HTTPS の related リンクがあれば、先頭の1件をレジストラの照会先としてたどる。登録者欄はレジストラの公開情報を優先し、日付はレジストリの情報を優先する。
 
-- 登録者名と組織名は別々に表示する。非公開や代理登録の場合、実際の保有者を特定できないことがある。
+IANA の RDAP 対応表に掲載がない場合だけ WHOIS に切り替える。JP は [JPRS WHOIS](https://jprs.jp/about/dom-search/jprs-whois/whois-guide-usage.html) に直接、他の TLD は whois.iana.org で窓口を確認してから照会する。WHOIS は平文の TCP/43 を使用する。応答形式が統一されていないため原文を表示する。JP は英語表示で、汎用 JP なら Registrant、co.jp なら Organization を確認する。
+
+- RDAP では登録者名と組織名は別々に表示する。非公開や代理登録の場合、実際の保有者を特定できないことがある。
 - レジストラの照会に失敗してもレジストリの結果は表示する。対応表に掲載がない場合や照会に失敗した場合も、未登録とは限らない。
 - URL や www 付きのホスト名ではなく登録したドメイン名を渡す。国際化ドメイン名は Punycode で指定する。
 
