@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# IANA の対応表から TLD の RDAP ベース URL を探す。
+# IANA の対応表から RDAP を引き、未掲載の TLD は WHOIS に切り替える。
 set -euo pipefail
 export LC_ALL=C
 
@@ -12,7 +12,7 @@ fi
 
 name=${1%.}
 name=${name#.}
-if [[ ! $name =~ ^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*$ ]]; then
+if [[ $name == -* || $name == *.-* || ! $name =~ ^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*$ ]]; then
   echo "URL ではなくドメイン名か TLD を指定してください（国際化ドメイン名は Punycode）。" >&2
   exit 2
 fi
@@ -24,9 +24,49 @@ urls=$(curl -fsSL --max-time 20 https://data.iana.org/rdap/dns.json |
     .services[] | select(.[0] | index($tld | ascii_downcase)) | .[1][]
   ')
 
+# WHOIS は TCP/43 で一行送り、サーバーが接続を閉じるまで読む。
+whois_query() {
+  timeout 20 bash -c '
+    exec 3<>"/dev/tcp/$1/43" || exit 1
+    printf "%s\\r\\n" "$2" >&3 || exit 1
+    cat <&3
+  ' _ "$1" "$2"
+}
+
 if [[ -z $urls ]]; then
-  echo ".$tld の RDAP は IANA の対応表に掲載されていません。" >&2
-  exit 1
+  if ! command -v timeout >/dev/null; then
+    echo "WHOIS への切り替えには GNU timeout が必要です。" >&2
+    exit 1
+  fi
+  tld=$(printf '%s' "$tld" | tr 'A-Z' 'a-z')
+  if [[ $tld == jp ]]; then
+    server=whois.jprs.jp
+  else
+    if ! info=$(whois_query whois.iana.org "$tld"); then
+      echo "IANA WHOIS への接続に失敗しました（TCP/43）。" >&2
+      exit 1
+    fi
+    server=$(awk 'tolower($1) == "whois:" {sub(/\r$/, "", $2); print $2; exit}' <<< "$info")
+  fi
+  if [[ ! $server =~ ^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$ ]]; then
+    echo ".$tld の RDAP・WHOIS 窓口を確認できませんでした。" >&2
+    exit 1
+  fi
+  if [[ $name != *.* || $url_only == 1 ]]; then
+    printf 'whois://%s\n' "$server"
+    exit 0
+  fi
+  echo "RDAP 未掲載のため WHOIS を使用します（$server）。" >&2
+  query=$name
+  # JPRS の英語表示では汎用 JP は Registrant、属性型 JP は Organization を見る。
+  if [[ $tld == jp ]]; then query="$name/e"; fi
+  if ! record=$(whois_query "$server" "$query") || [[ -z $record ]]; then
+    echo "WHOIS の応答を取得できませんでした（$server TCP/43）。" >&2
+    exit 1
+  fi
+  # WHOIS の形式はレジストリごとに異なるため原文を残す。
+  printf '%s\n' "$record" | tr -d '\r'
+  exit 0
 fi
 if [[ $name != *.* || $url_only == 1 ]]; then
   printf '%s\n' "$urls"
