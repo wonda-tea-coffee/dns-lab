@@ -14,26 +14,17 @@ name=${1%.}
 name=${name#.}
 # LC_ALL=C では非 ASCII 文字をバイト単位で判定する。
 if [[ $name =~ [^[:print:][:cntrl:]] ]]; then
-  if ! command -v python3 >/dev/null; then
-    echo "国際化ドメイン名には Python 3 と python3-idna が必要です。" >&2
+  if ! command -v idn2 >/dev/null; then
+    echo "国際化ドメイン名の入力には idn2 が必要です（sudo apt install idn2）。" >&2
     exit 1
   fi
-  name=$(python3 -X utf8 - "$name" <<'PY'
-import sys
-try:
-    import idna
-except ImportError:
-    sys.exit("国際化ドメイン名には sudo apt install python3-idna が必要です。")
-try:
-    print(idna.encode(sys.argv[1], uts46=True, std3_rules=True).decode("ascii"))
-except idna.IDNAError:
-    print("国際化ドメイン名を変換できません。入力を確認してください。", file=sys.stderr)
-    sys.exit(2)
-PY
-  )
+  if ! name=$(LC_ALL=C.UTF-8 idn2 -- "$name"); then
+    echo "国際化ドメイン名を変換できません。入力を確認してください。" >&2
+    exit 2
+  fi
 fi
 if [[ $name == -* || $name == *.-* || ! $name =~ ^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*$ ]]; then
-  echo "URL ではなくドメイン名か TLD を指定してください（国際化ドメイン名は Punycode）。" >&2
+  echo "URL ではなくドメイン名か TLD を指定してください。" >&2
   exit 2
 fi
 tld=${name##*.}
