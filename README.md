@@ -24,7 +24,8 @@ bash scripts/rdap-url.sh feecle.works
 bash scripts/rdap-url.sh example.jp
 bash scripts/rdap-url.sh example.co.jp
 
-# 日本語入力は自動で Punycode に変換する（Ubuntu / WSL では初回に sudo apt install idn2）
+# 自作の Bash 版で変換のみ、または登録情報を照会
+bash scripts/punycode.sh 日本語.jp.  # xn--wgv71a119e.jp
 bash scripts/rdap-url.sh 日本語.jp.
 
 # 問い合わせ先だけを見る（HTTPS または whois://）
@@ -40,6 +41,14 @@ IANA の RDAP 対応表に掲載がない場合だけ WHOIS に切り替える�
 - RDAP では登録者名と組織名は別々に表示する。非公開や代理登録の場合、実際の保有者を特定できないことがある。
 - レジストラの照会に失敗してもレジストリの結果は表示する。対応表に掲載がない場合や照会に失敗した場合も、未登録とは限らない。
 - URL や www 付きのホスト名ではなく登録したドメイン名を渡す。国際化ドメイン名は日本語でも Punycode でも指定できる。
+
+### Punycode を自作する
+
+[scripts/punycode.sh](scripts/punycode.sh) は [RFC 3492 §6.3](https://www.rfc-editor.org/rfc/rfc3492#section-6.3) の符号化を Bash で実装した。WSL / Ubuntu の C.UTF-8 で動作し、Python や idn2 は不要。テストは `bash tests/punycode.sh` で実行できる。
+
+「日本」と「本日」はどちらもコードポイントの小さい「日」から処理する。「本」の挿入位置が異なるため、結果はそれぞれ `xn--wgv71a` と `xn--wgv61a` になる。
+
+入力には正規化済みのドメイン名を使う。Unicode 正規化、UTS #46 の完全なマッピング、IDNA の禁止文字・文脈・双方向文字の検査は行わない。結合文字などを含むとブラウザと異なる名前を照会する場合がある。
 
 ## 検証記録
 
