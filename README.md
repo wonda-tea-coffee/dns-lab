@@ -24,7 +24,7 @@ bash scripts/rdap-url.sh feecle.works
 bash scripts/rdap-url.sh example.jp
 bash scripts/rdap-url.sh example.co.jp
 
-# 日本語入力は自動で Punycode に変換する（Ubuntu / WSL では初回に sudo apt install python3-idna）
+# 日本語入力は自動で Punycode に変換する（Ubuntu / WSL では初回に sudo apt install idn2）
 bash scripts/rdap-url.sh 日本語.jp.
 
 # 問い合わせ先だけを見る（HTTPS または whois://）
