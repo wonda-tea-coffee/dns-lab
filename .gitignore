@@ -1,0 +1,9 @@
+*.pcap
+*.pcapng
+*.cap
+.env
+.env.*
+!.env.example
+*.private
+*.key
+.DS_Store
