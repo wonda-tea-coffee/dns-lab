@@ -1,0 +1,41 @@
+name: dns-kanzen
+x-server: &server
+  build: .
+  volumes:
+    - ./conf:/conf:ro
+    - ./zones:/zones:ro
+
+services:
+  root:
+    <<: *server
+    command: ["sh", "-ec", "named-checkzone . /zones/root.zone && exec named -4 -g -n 1 -u bind -c /conf/root.conf"]
+    networks:
+      default:
+        ipv4_address: 172.30.53.10
+    ports:
+      - "127.0.0.1:1053:53/udp"
+      - "127.0.0.1:1053:53/tcp"
+  lgtm:
+    <<: *server
+    command: ["sh", "-ec", "named-checkzone lgtm. /zones/lgtm.zone && exec named -4 -g -n 1 -u bind -c /conf/lgtm.conf"]
+    networks:
+      default:
+        ipv4_address: 172.30.53.20
+    ports:
+      - "127.0.0.1:2053:53/udp"
+      - "127.0.0.1:2053:53/tcp"
+  kanzen:
+    <<: *server
+    command: ["sh", "-ec", "nsd-checkzone kanzen.lgtm. /zones/kanzen.zone && exec nsd -d -c /conf/nsd.conf"]
+    networks:
+      default:
+        ipv4_address: 172.30.53.30
+    ports:
+      - "127.0.0.1:3053:53/udp"
+      - "127.0.0.1:3053:53/tcp"
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.53.0/24
