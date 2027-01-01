@@ -12,6 +12,18 @@ dig example.com. A
 
 気になったことは [読書メモのひな形](notes/template.md) をコピーして、章ごとに notes/chapter01.md などに残す。
 
+## RDAP の問い合わせ先を探す
+
+[Bash スクリプト](scripts/rdap-url.sh) で [IANA の対応表](https://data.iana.org/rdap/dns.json) を検索する。curl と jq が必要。
+
+```bash
+bash scripts/rdap-url.sh works
+bash scripts/rdap-url.sh .works
+bash scripts/rdap-url.sh feecle.works
+```
+
+どの例も末尾の TLD を使い、レジストリの RDAP ベース URL を1行ずつ表示する。登録者情報の照会は行わない。対応表に掲載がない場合は終了コード 1 を返す。これはドメインが未登録という意味ではない。
+
 ## 検証記録
 
 - 2027-01-01 · [Chrome で入力した覚えのない www. はいつ付いたのか](labs/01-dig/chrome-www.md) — dig、DevTools、閲覧履歴から遷移先を切り分ける。
