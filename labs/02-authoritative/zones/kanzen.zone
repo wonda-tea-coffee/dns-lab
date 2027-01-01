@@ -1,1 +1,11 @@
-; kanzen — ここにゾーンを手書きする
+$TTL  300
+@ IN SOA  ns.kanzen.lgtm. foo.gmail.com. (
+  1
+  300
+  30
+  86400
+  300
+)
+@ IN NS ns.kanzen.lgtm.
+ns.kanzen.lgtm. IN A  172.30.53.30
+dns.kanzen.lgtm.  IN A  192.0.2.1

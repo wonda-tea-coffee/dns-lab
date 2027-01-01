@@ -1,1 +1,12 @@
-; lgtm — ここにゾーンを手書きする
+$TTL  300
+@ IN SOA  ns.lgtm. foo.gmail.com. (
+  1
+  300
+  30
+  86400
+  300
+)
+@ IN NS ns.lgtm.
+ns.lgtm. IN A  172.30.53.20
+kanzen.lgtm. IN NS ns.kanzen.lgtm.
+ns.kanzen.lgtm. IN A  172.30.53.30

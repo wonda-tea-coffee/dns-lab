@@ -1,1 +1,12 @@
-; root — ここにゾーンを手書きする
+$TTL  300
+@ IN SOA  ns.root. foo.gmail.com. (
+  1
+  300
+  30
+  86400
+  300
+)
+@ IN NS ns.root.
+ns.root. IN A  172.30.53.10
+lgtm. IN NS ns.lgtm.
+ns.lgtm. IN A  172.30.53.20
