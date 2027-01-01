@@ -10,18 +10,15 @@ if (( $# != 1 )); then
   exit 2
 fi
 
-name=${1%.}
-name=${name#.}
+name=${1#.}
 # LC_ALL=C では非 ASCII 文字をバイト単位で判定する。
 if [[ $name =~ [^[:print:][:cntrl:]] ]]; then
-  if ! command -v idn2 >/dev/null; then
-    echo "国際化ドメイン名の入力には idn2 が必要です（sudo apt install idn2）。" >&2
-    exit 1
-  fi
-  if ! name=$(LC_ALL=C.UTF-8 idn2 -- "$name"); then
+  if ! name=$(bash "$(dirname -- "$0")/punycode.sh" "$name"); then
     echo "国際化ドメイン名を変換できません。入力を確認してください。" >&2
     exit 2
   fi
+else
+  name=${name%.}
 fi
 if [[ $name == -* || $name == *.-* || ! $name =~ ^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*$ ]]; then
   echo "URL ではなくドメイン名か TLD を指定してください。" >&2
