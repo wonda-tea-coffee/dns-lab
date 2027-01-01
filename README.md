@@ -12,6 +12,10 @@ dig example.com. A
 
 気になったことは [読書メモのひな形](notes/template.md) をコピーして、章ごとに notes/chapter01.md などに残す。
 
+## 検証記録
+
+- 2027-01-01 · [Chrome で入力した覚えのない www. はいつ付いたのか](labs/01-dig/chrome-www.md) — dig、DevTools、閲覧履歴から遷移先を切り分ける。
+
 ## 実験計画
 
 | 番号 | テーマ | 確かめたいこと |
