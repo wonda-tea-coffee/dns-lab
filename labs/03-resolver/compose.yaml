@@ -1,0 +1,38 @@
+name: dns-kanzen
+services:
+  root:
+    extends:
+      file: ../02-authoritative/compose.yaml
+      service: root
+  lgtm:
+    extends:
+      file: ../02-authoritative/compose.yaml
+      service: lgtm
+  kanzen:
+    extends:
+      file: ../02-authoritative/compose.yaml
+      service: kanzen
+  unbound:
+    build: .
+    depends_on: [root, lgtm, kanzen]
+    volumes:
+      - ./conf:/conf:ro
+    command:
+      - sh
+      - -ec
+      - |
+        test -s /conf/root.hints || { echo "conf/root.hints が空です" >&2; exit 1; }
+        unbound-checkconf /conf/unbound.conf
+        exec unbound -d -c /conf/unbound.conf
+    networks:
+      default:
+        ipv4_address: 172.30.53.40
+    ports:
+      - "127.0.0.1:4053:53/udp"
+      - "127.0.0.1:4053:53/tcp"
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.53.0/24

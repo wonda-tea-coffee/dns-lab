@@ -8,4 +8,4 @@ $TTL  300
 )
 @ IN NS ns.kanzen.lgtm.
 ns.kanzen.lgtm. IN A  172.30.53.30
-dns.kanzen.lgtm.  IN A  192.0.2.1
+dns.kanzen.lgtm.  10  IN A  192.0.2.1
